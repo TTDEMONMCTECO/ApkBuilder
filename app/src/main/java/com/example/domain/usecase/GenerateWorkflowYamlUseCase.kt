@@ -16,7 +16,7 @@ class GenerateWorkflowYamlUseCase @Inject constructor() {
         val repoSlug = config.repo.lowercase().replace(Regex("[^a-z0-9-_]"), "-")
         val buildSlug = config.buildType.shortLabel.lowercase()
         val artifactName = "$repoSlug-$buildSlug-apk"
-        val gradleCmd = if (config.useGradleWrapper) "./gradlew" else "gradle"
+        val gradleCmd = "gradle"
         val gradleTask = ":$cleanModule:${config.buildType.gradleTaskSuffix}"
         val apkGlob = "$cleanModule/build/outputs/apk/${config.buildType.artifactSubdir}/*.apk"
 
@@ -29,14 +29,6 @@ class GenerateWorkflowYamlUseCase @Inject constructor() {
             }
         }.trimEnd()
 
-        val gradlewChmodStep = if (config.useGradleWrapper) {
-            """
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-"""
-        } else {
-            ""
-        }
 
         val releaseSigningSteps = if (
             config.buildType == BuildType.RELEASE && config.includeReleaseSigningSecrets
@@ -90,9 +82,8 @@ class GenerateWorkflowYamlUseCase @Inject constructor() {
             appendLine()
             appendLine("      - name: Setup Gradle")
             appendLine("        uses: gradle/actions/setup-gradle@v4")
-            if (gradlewChmodStep.isNotEmpty()) {
-                append(gradlewChmodStep)
-            }
+            appendLine("        with:")
+            appendLine("          gradle-version: '${config.gradleVersion}'")          
             if (releaseSigningSteps.isNotEmpty()) {
                 append(releaseSigningSteps)
             }
