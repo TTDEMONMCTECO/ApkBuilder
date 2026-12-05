@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ForgeAPK</string>
+    <string name="cd_hero_illustration">ForgeAPK pipeline illustration</string>
+    <string name="cd_empty_illustration">Empty pipeline illustration</string>
+    <string name="cd_user_avatar">GitHub user avatar</string>
+    <string name="cd_back">Navigate back</string>
+</resources>
