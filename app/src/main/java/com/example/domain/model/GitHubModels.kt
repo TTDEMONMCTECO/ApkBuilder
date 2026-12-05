@@ -79,7 +79,8 @@ data class WorkflowConfig(
     val workflowFileName: String = defaultFileName(buildType),
     val useGradleWrapper: Boolean = true,
     val triggerOnPush: Boolean = false,
-    val includeReleaseSigningSecrets: Boolean = false
+    val includeReleaseSigningSecrets: Boolean = false,
+    val gradleVersion: String = "9.3.1"
 ) {
     val workflowPath: String
         get() = ".github/workflows/${workflowFileName.trim().ifBlank { defaultFileName(buildType) }}"
