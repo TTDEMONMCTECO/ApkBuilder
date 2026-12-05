@@ -1,0 +1,88 @@
+name: Android Auto APK Builder
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Select APK Build Type'
+        required: true
+        type: choice
+        default: both
+        options:
+          - debug
+          - release
+          - both
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    env:
+      BUILD_TYPE: ${{ inputs.build_type || 'both' }}
+
+    steps:
+      # 1. Download source code
+      - name: Checkout Project
+        uses: actions/checkout@v6
+
+      # 2. Install Java
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 3. Setup Gradle and Cache
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # 4. Grant Gradle permission
+      - name: Grant Execute Permission
+        run: chmod +x gradlew
+
+      # 5. Build Debug APK
+      - name: Build Debug APK
+        if: env.BUILD_TYPE == 'debug' || env.BUILD_TYPE == 'both'
+        run: ./gradlew assembleDebug --no-daemon
+
+      # 6. Build Release APK
+      - name: Build Release APK
+        if: env.BUILD_TYPE == 'release' || env.BUILD_TYPE == 'both'
+        run: ./gradlew assembleRelease --no-daemon
+
+      # 7. Prepare APK files
+      - name: Prepare APK Files
+        run: |
+          mkdir -p output
+
+          if [ -d app/build/outputs/apk ]; then
+            find app/build/outputs/apk -type f -name "*.apk" \
+              -exec cp {} output/ \;
+          fi
+
+          echo "APK files:"
+          ls -lh output
+
+          test -n "$(find output -name '*.apk' -print -quit)"
+
+      # 8. Upload APK
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK-${{ github.run_number }}
+          path: output/*.apk
+          if-no-files-found: error
+          retention-days: 14
+          
